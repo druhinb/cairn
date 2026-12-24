@@ -1,4 +1,4 @@
-"""Job sites with public listings: YC's Work at a Startup, RemoteOK, and USAJOBS."""
+"""Job sites with public listings: YC's Work at a Startup, RemoteOK, USAJOBS and The Jobs API."""
 import html
 import html.parser
 import json
@@ -6,9 +6,9 @@ import re
 import time
 from urllib.parse import urlencode, urljoin, urlparse
 
-from cairn.core import events, secrets
+from cairn.core import events, net, secrets
 from cairn.sources import web
-from cairn.sources.common import Skipped, _posting, _unix
+from cairn.sources.common import Skipped, _posting, _unix, _with_remote
 from cairn.sources.web import _pooled
 
 YC_HOST = "www.ycombinator.com"
@@ -128,3 +128,51 @@ def usajobs(keyword):
         rows.append(_posting(f"usajobs:{item['MatchedObjectId']}", job.get("OrganizationName"),
                              job["PositionTitle"], job["PositionURI"], places, posted, posted))
     return rows
+
+
+def thejobsapi_sample(keyword):
+    return _us_jobs(keyword, sample=True)
+
+
+def thejobsapi(keyword):
+    return _us_jobs(keyword, sample=False)
+
+
+def _us_jobs(keyword, sample):
+    """The latest 50 title matches. The sample never reads an account key."""
+    query = {"title": keyword, "limit": 50}
+    url = "https://api.thejobsapi.com/v1/demo/jobs"
+    headers = {}
+    if not sample:
+        key = secrets.get_key("thejobsapi")
+        if not key:
+            raise Skipped("set CAIRN_THEJOBSAPI_KEY or choose the free sample")
+        headers["Authorization"] = f"Bearer {key}"
+        url = "https://api.thejobsapi.com/v1/jobs"
+        query["country"] = "US"
+
+    rows = []
+    cursors = set()
+    deadline = time.monotonic() + web.FETCH_TIMEOUT
+    for _ in range(5):
+        # Never forward the account header to another host.
+        reply = net.get(f"{url}?{urlencode(query)}", headers=headers, deadline=deadline,
+                        limit=web.FEED_MAX_BYTES, allow_redirects=False)
+        if reply.status != 200 or len(reply.body) > web.FEED_MAX_BYTES:
+            raise ValueError("unexpected response from The Jobs API")
+        page = json.loads(reply.body)
+        for job in page["jobs"]:
+            places = [p["label"] for p in job.get("locations") or [] if p.get("label")]
+            posted = _unix(job.get("posted_at"))
+            rows.append(_posting(f"thejobsapi:{job['id']}", job.get("organization"),
+                                 job["title"], job["url"], _with_remote(places, job.get("remote")),
+                                 posted, _unix(job.get("updated_at")) or posted))
+        cursor = page.get("next_cursor")
+        if not cursor or len(rows) >= 50:
+            return rows
+        if cursor in cursors:
+            raise Skipped("The Jobs API repeated a page")
+        cursors.add(cursor)
+        query.update(cursor=cursor, limit=50 - len(rows))
+    # A partial or empty page can still have a cursor. Keep the last complete feed.
+    raise Skipped("too many pages for this title search")

@@ -253,6 +253,19 @@ Add these in Settings › Sources, or under `[[sources]]` in `config.toml`:
 | `usajobs` | a search keyword | Federal jobs in series 2210, 1550, 0854 and 1515; needs `usajobs_email` and the USAJOBS API key saved under API keys in Settings |
 | `page` | a careers page URL, plus `company` | Each link whose text names a role; links that appear or disappear between runs become new or delisted postings. Pages that render with JavaScript show nothing |
 
+### US job searches
+
+In Settings › Sources, choose **The Jobs API (free sample)** and enter a
+title such as `engineer`. Cairn searches a shared sample of 500 US jobs
+refreshed daily. No key is needed. Your usual scoring and notification
+settings apply.
+
+To search your account instead, set `CAIRN_THEJOBSAPI_KEY` in the environment
+where you start Cairn and choose **The Jobs API (account)**. Each refresh
+uses your [Jobs API](https://thejobsapi.com/) allowance. The source kinds
+in `config.toml` are `thejobsapi_sample` and `thejobsapi`. Both use the title
+as `location`. Cairn keeps the latest 50 matches active for each search.
+
 ## AI providers
 
 Cairn scores postings with Claude Code by default. To use something else, pick it

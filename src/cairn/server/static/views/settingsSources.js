@@ -21,6 +21,8 @@ export const KIND_HINTS = {
   yc_waas: "YC jobs URL, e.g. https://www.ycombinator.com/jobs/role/software-engineer",
   remoteok: "https://remoteok.com/api",
   usajobs: "search keyword, e.g. software engineer",
+  thejobsapi_sample: "US sample title, e.g. engineer",
+  thejobsapi: "US job title, e.g. junior developer",
   page: "careers page URL, e.g. https://example.com/careers",
 };
 const WORKDAY_HELP = "A Workday board has no short name to guess. Copy <tenant>.<wdN>/<site> from the board URL, "
