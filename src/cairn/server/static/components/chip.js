@@ -3,6 +3,7 @@ import { h } from "../lib/dom.js";
 const BOARD_LABELS = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby",
   smartrecruiters: "SmartRecruiters", workable: "Workable", bamboohr: "BambooHR", workday: "Workday",
   hn_hiring: "HN Who is hiring", yc_waas: "Y Combinator", remoteok: "RemoteOK", usajobs: "USAJOBS",
+  thejobsapi_sample: "The Jobs API (free sample)", thejobsapi: "The Jobs API (account)",
   page: "Careers page" };
 
 /** @param {string} kind a config source kind @returns {string} its display name */

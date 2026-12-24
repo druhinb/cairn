@@ -14,14 +14,14 @@ from cairn.sources.boards import (
 from cairn.sources.common import Skipped
 from cairn.sources.github import github_listings, github_readme
 from cairn.sources.hn import hn_hiring
-from cairn.sources.job_sites import remoteok, usajobs, yc_waas
+from cairn.sources.job_sites import remoteok, thejobsapi, thejobsapi_sample, usajobs, yc_waas
 from cairn.sources.pages import page
 from cairn.sources.workday_jobs import workday
 
 BOARD_KINDS = ("greenhouse", "lever", "ashby", "smartrecruiters", "workable", "bamboohr",
                "workday")
 KINDS = ("github", *BOARD_KINDS, "github_readme", "hn_hiring", "yc_waas", "remoteok",
-         "usajobs", "page")
+         "usajobs", "thejobsapi_sample", "thejobsapi", "page")
 
 
 @dataclass(frozen=True)
@@ -29,7 +29,7 @@ class Source:
     kind: str
     # the listings.json URL for github, the raw Markdown file URL for github_readme,
     # "<tenant>.<wdN>/<site>" for workday, HN_LATEST or a thread URL for hn_hiring,
-    # the search keyword for usajobs, a URL for yc_waas, remoteok and page, and the
+    # the search keyword for usajobs and The Jobs API, a URL for yc_waas, remoteok and page, and the
     # board slug otherwise
     location: str
     company: str | None = None
@@ -56,7 +56,7 @@ class Source:
 
 _FEEDS = {"github": github_listings, "github_readme": github_readme,
           "hn_hiring": hn_hiring, "yc_waas": yc_waas, "remoteok": remoteok,
-          "usajobs": usajobs}
+          "usajobs": usajobs, "thejobsapi_sample": thejobsapi_sample, "thejobsapi": thejobsapi}
 
 # each takes the location and the company name
 _BOARDS = {"greenhouse": greenhouse, "lever": lever, "ashby": ashby,

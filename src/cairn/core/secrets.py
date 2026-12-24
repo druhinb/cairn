@@ -1,7 +1,7 @@
-"""API keys for model providers and USAJOBS, in secrets.toml beside config.toml.
+"""API keys for model providers and job feeds, in secrets.toml beside config.toml.
 
 The file is readable by its owner only and holds one [keys] table keyed by provider
-id, or "usajobs". Keys never go in config.toml, so the settings the app returns
+id or job feed name. Keys never go in config.toml, so the settings the app returns
 never carry one. An environment variable, CAIRN_<NAME>_KEY or
 ANTHROPIC_API_KEY for anthropic, wins over the file.
 """
@@ -24,9 +24,9 @@ def secrets_file():
 
 
 def names():
-    """Every name a key can be stored under: each provider id, and usajobs."""
+    """Every name a key can be stored under: each provider id and keyed job feed."""
     from cairn.ai import llm  # llm reads keys from here, so the import stays local
-    return (*llm.PROVIDERS, USAJOBS)
+    return (*llm.PROVIDERS, USAJOBS, "thejobsapi")
 
 
 def _check_name(name):
